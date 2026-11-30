@@ -115,6 +115,19 @@ class HarborChartFreshInstallPipelineExecutor extends FreshInstallPipelineExecut
     void preTest(){
         script.import_trivy_db("", "", namespace, "")
     }
+
+    void postTest(){
+        script.sh '''
+            result_dir="/harbor/helm-chart-e2e/${BUILD_NUMBER}"
+            mkdir -p "$result_dir"
+            if [ -d workdir/result ]; then
+                cp -R workdir/result/. "$result_dir/"
+                echo "Test results copied to $result_dir"
+            else
+                echo "No test results found in workdir/result"
+            fi
+        '''
+    }
 }
 
 def properties = {
