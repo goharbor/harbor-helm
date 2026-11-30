@@ -126,6 +126,11 @@ class HarborChartFreshInstallPipelineExecutor extends FreshInstallPipelineExecut
             else
                 echo "No test results found in workdir/result"
             fi
+            for screenshot in workdir/harbor/*.png; do
+                if [ -f "$screenshot" ]; then
+                    cp "$screenshot" "$result_dir/"
+                fi
+            done
         '''
     }
 }
