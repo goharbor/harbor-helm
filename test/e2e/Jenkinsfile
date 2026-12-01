@@ -1,4 +1,4 @@
-@Library('harbor@2.16') _
+@Library('harbor@topic/stonezdj/keep_log_level_onfail') _
 import io.goharbor.*
 
 class HarborChartFreshInstallPipelineExecutor extends FreshInstallPipelineExecutor implements Serializable {
@@ -145,6 +145,7 @@ def properties = {
     return [
         parameters([
             string(name: 'branch', defaultValue: 'main', description: 'The branch/tag to run for'),
+            string(name: 'case_branch', defaultValue: 'main', description: 'The branch/tag of goharbor/harbor to use for Robot test cases'),
             choice(name: "cluster", choices: names, description: 'The Kubernetes cluster that the Harbor is deployed on')
         ]),
         buildDiscarder(strategy: logRotator(numToKeepStr: "15")),
@@ -154,6 +155,7 @@ def properties = {
 
 def caseSettings = {
     CaseSettings settings = new CaseSettings()
+    settings.branch = params.case_branch
     settings.cases = "gc,trivy,common,database"
     return settings
 }
