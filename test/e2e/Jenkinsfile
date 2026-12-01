@@ -166,4 +166,8 @@ settings.executor = new HarborChartFreshInstallPipelineExecutor(this)
 settings.caseSettings = caseSettings
 settings.node = 'with-eks-env'
 
-run_fresh_install_pipeline(settings)
+withCredentials([
+    usernamePassword(credentialsId: 'goharbor_credential', usernameVariable: 'GOHARBOR_USERNAME', passwordVariable: 'GOHARBOR_PASSWORD')
+]) {
+    run_fresh_install_pipeline(settings)
+}
