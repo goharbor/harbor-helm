@@ -115,6 +115,25 @@ class HarborChartFreshInstallPipelineExecutor extends FreshInstallPipelineExecut
     void preTest(){
         script.import_trivy_db("", "", namespace, "")
     }
+
+    void postTest(){
+        script.sh '''
+            result_dir="/harbor/helm-chart-e2e/${BUILD_NUMBER}"
+            mkdir -p "$result_dir"
+            if [ -d workdir/result ]; then
+                cp -R workdir/result/. "$result_dir/"
+                echo "Test results copied to $result_dir"
+            else
+                echo "No test results found in workdir/result"
+            fi
+            for screenshot in workdir/harbor/*.png; do
+                if [ -f "$screenshot" ]; then
+                    cp "$screenshot" "$result_dir/"
+                    cp "$screenshot" workdir/result/
+                fi
+            done
+        '''
+    }
 }
 
 def properties = {
@@ -127,6 +146,7 @@ def properties = {
     return [
         parameters([
             string(name: 'branch', defaultValue: 'main', description: 'The branch/tag to run for'),
+            string(name: 'case_branch', defaultValue: 'main', description: 'The branch/tag of goharbor/harbor to use for Robot test cases'),
             choice(name: "cluster", choices: names, description: 'The Kubernetes cluster that the Harbor is deployed on')
         ]),
         buildDiscarder(strategy: logRotator(numToKeepStr: "15")),
@@ -136,6 +156,7 @@ def properties = {
 
 def caseSettings = {
     CaseSettings settings = new CaseSettings()
+    settings.branch = params.case_branch
     settings.cases = "gc,trivy,common,database"
     return settings
 }
