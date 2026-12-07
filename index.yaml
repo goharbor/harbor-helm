@@ -158,6 +158,32 @@ entries:
     - harbor-1.19.0.tgz
     version: 1.19.0
   - apiVersion: v1
+    appVersion: 2.14.6
+    created: "2026-12-07T10:55:48.585966781Z"
+    description: An open source trusted cloud native registry that stores, signs,
+      and scans content
+    digest: 68d600c24aec42d5b0dae90d0c6ff97e55591d1c16e86f4e355bbbad6bece53f
+    home: https://goharbor.io
+    icon: https://raw.githubusercontent.com/goharbor/website/main/static/img/logos/harbor-icon-color.png
+    keywords:
+    - docker
+    - registry
+    - harbor
+    maintainers:
+    - email: yan-yw.wang@broadcom.com
+      name: Yan Wang
+    - email: stone.zhang@broadcom.com
+      name: Stone Zhang
+    - email: miner.yang@broadcom.com
+      name: Miner Yang
+    name: harbor
+    sources:
+    - https://github.com/goharbor/harbor
+    - https://github.com/goharbor/harbor-helm
+    urls:
+    - harbor-1.18.6.tgz
+    version: 1.18.6
+  - apiVersion: v1
     appVersion: 2.14.4
     created: "2026-05-27T10:45:19.863761+08:00"
     description: An open source trusted cloud native registry that stores, signs,
@@ -3133,4 +3159,4 @@ entries:
     urls:
     - harbor-1.0.0.tgz
     version: 1.0.0
-generated: "2026-12-01T10:56:56.270988342Z"
+generated: "2026-12-07T10:55:48.555884134Z"
