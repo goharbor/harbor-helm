@@ -1,0 +1,22 @@
+suite: component CA bundle
+tests:
+  - it: mounts a CA bundle supplied by ConfigMap
+    set:
+      caBundleConfigMapName: component-ca
+    template: templates/core/core-dpl.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: ca-bundle-certs
+            configMap:
+              name: component-ca
+
+  - it: rejects conflicting CA bundle sources
+    set:
+      caBundleConfigMapName: component-ca
+      caBundleSecretName: existing-ca
+    template: templates/trivy/trivy-sts.yaml
+    asserts:
+      - failedTemplate:
+          errorMessage: configure only one of caBundleSecretName and caBundleConfigMapName

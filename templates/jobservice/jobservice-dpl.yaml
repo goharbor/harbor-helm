@@ -150,7 +150,7 @@ spec:
         - name: jobservice-internal-certs
           mountPath: /etc/harbor/ssl/jobservice
         {{- end }}
-        {{- if .Values.caBundleSecretName }}
+        {{- if or .Values.caBundleSecretName .Values.caBundleConfigMapName }}
 {{ include "harbor.caBundleVolumeMount" . | indent 8 }}
         {{- end }}
       volumes:
@@ -169,7 +169,7 @@ spec:
         secret:
           secretName: {{ template "harbor.internalTLS.jobservice.secretName" . }}
       {{- end }}
-      {{- if .Values.caBundleSecretName }}
+      {{- if or .Values.caBundleSecretName .Values.caBundleConfigMapName }}
 {{ include "harbor.caBundleVolume" . | indent 6 }}
       {{- end }}
     {{- with .Values.jobservice.nodeSelector }}

@@ -189,7 +189,7 @@ spec:
         {{- end }}
         - name: psc
           mountPath: /etc/core/token
-        {{- if .Values.caBundleSecretName }}
+        {{- if or .Values.caBundleSecretName .Values.caBundleConfigMapName }}
 {{ include "harbor.caBundleVolumeMount" . | indent 8 }}
         {{- end }}
 {{- if .Values.core.resources }}
@@ -246,7 +246,7 @@ spec:
       {{- end }}
       - name: psc
         emptyDir: {}
-      {{- if .Values.caBundleSecretName }}
+      {{- if or .Values.caBundleSecretName .Values.caBundleConfigMapName }}
 {{ include "harbor.caBundleVolume" . | indent 6 }}
       {{- end }}
     {{- with .Values.core.nodeSelector }}

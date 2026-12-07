@@ -349,9 +349,17 @@ app: "{{ template "harbor.name" . }}"
 {{- end -}}
 
 {{- define "harbor.caBundleVolume" -}}
+{{- if and .Values.caBundleSecretName .Values.caBundleConfigMapName }}
+{{- fail "configure only one of caBundleSecretName and caBundleConfigMapName" }}
+{{- end }}
 - name: ca-bundle-certs
+  {{- if .Values.caBundleConfigMapName }}
+  configMap:
+    name: {{ .Values.caBundleConfigMapName | quote }}
+  {{- else }}
   secret:
     secretName: {{ .Values.caBundleSecretName }}
+  {{- end }}
 {{- end -}}
 
 {{- define "harbor.caBundleVolumeMount" -}}

@@ -409,6 +409,8 @@ enableMigrateHelmHook: false
 # The custom ca bundle secret, the secret must contain key named "ca.crt"
 # which will be injected into the trust store for core, jobservice, registry, trivy components
 # caBundleSecretName: ""
+# Alternatively mount ca.crt from a ConfigMap in the release namespace.
+# caBundleConfigMapName: ""
 
 ## UAA Authentication Options
 # If you're using UAA for authentication behind a self-signed
