@@ -20,6 +20,9 @@ spec:
   {{- if .Values.expose.clusterIP.staticClusterIP }}
   clusterIP: {{ .Values.expose.clusterIP.staticClusterIP }}
   {{- end }}
+  {{- if $clusterIP.internalTrafficPolicy }}
+  internalTrafficPolicy: {{ $clusterIP.internalTrafficPolicy }}
+  {{- end }}
   {{- if .Values.ipFamily.policy }}
   ipFamilyPolicy: {{ .Values.ipFamily.policy }}
   {{- end }}
@@ -50,6 +53,9 @@ spec:
 {{- end }}
 spec:
   type: NodePort
+  {{- if $nodePort.externalTrafficPolicy }}
+  externalTrafficPolicy: {{ $nodePort.externalTrafficPolicy }}
+  {{- end }}
   ports:
     - name: http
       port: {{ $nodePort.ports.http.port }}
@@ -80,6 +86,12 @@ spec:
 {{- end }}
 spec:
   type: LoadBalancer
+  {{- if $loadBalancer.loadBalancerClass }}
+  loadBalancerClass: {{ $loadBalancer.loadBalancerClass }}
+  {{- end }}
+  {{- if $loadBalancer.externalTrafficPolicy }}
+  externalTrafficPolicy: {{ $loadBalancer.externalTrafficPolicy }}
+  {{- end }}
   {{- with $loadBalancer.sourceRanges }}
   loadBalancerSourceRanges:
     {{- toYaml . | nindent 4 }}
