@@ -85,6 +85,8 @@ expose:
     annotations: {}
     # ClusterIP-specific labels
     labels: {}
+    # The internal traffic policy for the ClusterIP service (Cluster or Local)
+    internalTrafficPolicy: ""
   nodePort:
     # The name of NodePort service
     name: harbor
@@ -103,6 +105,8 @@ expose:
     annotations: {}
     # nodePort-specific labels
     labels: {}
+    # The external traffic policy for the NodePort service (Cluster or Local)
+    externalTrafficPolicy: ""
   loadBalancer:
     # The name of LoadBalancer service
     name: harbor
@@ -120,7 +124,7 @@ expose:
     sourceRanges: []
     # The LoadBalancer implementation class to use
     loadBalancerClass: ""
-    # The external traffic policy for the LoadBalancer service
+    # The external traffic policy for the LoadBalancer service (Cluster or Local)
     externalTrafficPolicy: ""
 
 # The external URL for Harbor core service. It is used to

@@ -5,6 +5,9 @@ tests:
     set:
       expose:
         type: loadBalancer
+        tls:
+          auto:
+            commonName: harbor.local
         loadBalancer:
           loadBalancerClass: loxilb.io/loxilb
           externalTrafficPolicy: Local
@@ -21,9 +24,68 @@ tests:
     set:
       expose:
         type: loadBalancer
+        tls:
+          auto:
+            commonName: harbor.local
     template: templates/nginx/service.yaml
     asserts:
       - notExists:
           path: spec.loadBalancerClass
       - notExists:
           path: spec.externalTrafficPolicy
+
+  - it: renders NodePort external traffic policy
+    set:
+      expose:
+        type: nodePort
+        tls:
+          auto:
+            commonName: harbor.local
+        nodePort:
+          externalTrafficPolicy: Local
+    template: templates/nginx/service.yaml
+    asserts:
+      - equal:
+          path: spec.externalTrafficPolicy
+          value: Local
+
+  - it: omits NodePort external traffic policy when unset
+    set:
+      expose:
+        type: nodePort
+        tls:
+          auto:
+            commonName: harbor.local
+    template: templates/nginx/service.yaml
+    asserts:
+      - notExists:
+          path: spec.externalTrafficPolicy
+
+  - it: renders ClusterIP internal traffic policy
+    set:
+      expose:
+        type: clusterIP
+        tls:
+          auto:
+            commonName: harbor.local
+        clusterIP:
+          internalTrafficPolicy: Local
+    template: templates/nginx/service.yaml
+    asserts:
+      - equal:
+          path: spec.internalTrafficPolicy
+          value: Local
+      - notExists:
+          path: spec.externalTrafficPolicy
+
+  - it: omits ClusterIP internal traffic policy when unset
+    set:
+      expose:
+        type: clusterIP
+        tls:
+          auto:
+            commonName: harbor.local
+    template: templates/nginx/service.yaml
+    asserts:
+      - notExists:
+          path: spec.internalTrafficPolicy
