@@ -17,7 +17,7 @@ metadata:
     component: jobservice
     app.kubernetes.io/component: jobservice
 spec:
-  accessModes: 
+  accessModes:
     - {{ $jobLog.accessMode }}
   resources:
     requests:
