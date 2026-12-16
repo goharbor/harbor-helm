@@ -18,7 +18,7 @@ metadata:
     component: registry
     app.kubernetes.io/component: registry
 spec:
-  accessModes: 
+  accessModes:
     - {{ $registry.accessMode }}
   resources:
     requests:
