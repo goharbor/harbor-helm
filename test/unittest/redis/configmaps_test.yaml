@@ -1,0 +1,48 @@
+suite: RedisExistingSecretConfigMaps
+set:
+  redis.type: external
+  redis.external.addr: redis.example:6379
+  redis.external.existingSecret: redis-auth
+  redis.external.username: ignored-user
+  redis.external.password: ignored-password
+  cache.enabled: true
+  metrics.enabled: true
+
+tests:
+  - it: Core URLs omit credentials
+    template: templates/core/core-cm.yaml
+    asserts:
+      - equal:
+          path: data._REDIS_URL_CORE
+          value: redis://redis.example:6379/0?idle_timeout_seconds=30
+      - equal:
+          path: data._REDIS_URL_REG
+          value: redis://redis.example:6379/2?idle_timeout_seconds=30
+
+  - it: Jobservice cache URL omits credentials
+    template: templates/jobservice/jobservice-cm-env.yaml
+    asserts:
+      - equal:
+          path: data._REDIS_URL_CORE
+          value: redis://redis.example:6379/0?idle_timeout_seconds=30
+
+  - it: Jobservice worker pool URL omits credentials
+    template: templates/jobservice/jobservice-cm.yaml
+    asserts:
+      - matchRegex:
+          path: data["config.yml"]
+          pattern: 'redis_url: "redis://redis\.example:6379/1"'
+
+  - it: Exporter URL omits credentials
+    template: templates/exporter/exporter-cm-env.yaml
+    asserts:
+      - equal:
+          path: data.HARBOR_REDIS_URL
+          value: redis://redis.example:6379/1
+
+  - it: Registry reads credentials only from the environment
+    template: templates/registry/registry-cm.yaml
+    asserts:
+      - matchRegex:
+          path: data["config.yml"]
+          pattern: 'username: ""\s+password: ""'

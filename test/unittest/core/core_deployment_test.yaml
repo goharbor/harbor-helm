@@ -57,6 +57,12 @@ tests:
               secretKeyRef:
                 name: redis-credentials
                 key: REDIS_USERNAME
+                optional: true
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content:
+            configMapRef:
+              name: RELEASE-NAME-harbor-redis-defaults
       - contains:
           path: spec.template.spec.containers[0].env
           content:

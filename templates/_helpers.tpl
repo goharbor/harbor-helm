@@ -188,7 +188,7 @@ app: "{{ template "harbor.name" . }}"
 
 {{- define "harbor.redis.usernameForRegistry" -}}
   {{- with .Values.redis }}
-    {{- if eq .type "internal" }}
+    {{- if or (eq .type "internal") .external.existingSecret }}
       {{- "" -}}
     {{- else }}
       {{- .external.username | default "" -}}
@@ -216,18 +216,22 @@ app: "{{ template "harbor.name" . }}"
   {{- end }}
 {{- end -}}
 
-{{/*
-Build credentials whose password is expanded by kubelet from a preceding env
-entry. This deliberately avoids lookup so client-side renderers such as Argo CD
-never need API access and never place an existing Secret's value in a manifest.
-*/}}
+{{/* Older releases upgraded with --reuse-values lack the new key settings.
+An explicit empty username key selects the configured username instead. */}}
+{{- define "harbor.redis.usernameKey" -}}
+  {{- $redis := .Values.redis.external -}}
+  {{- if hasKey $redis "existingSecretUsernameKey" -}}
+    {{- $redis.existingSecretUsernameKey -}}
+  {{- else -}}
+    REDIS_USERNAME
+  {{- end -}}
+{{- end -}}
+
 {{- define "harbor.redis.runtimeCred" -}}
-  {{- with .Values.redis.external -}}
-    {{- if .existingSecretUsernameKey -}}
-      {{- printf "$(REDIS_USERNAME):$(REDIS_PASSWORD)@" -}}
-    {{- else -}}
-      {{- printf "%s:$(REDIS_PASSWORD)@" (.username | urlquery) -}}
-    {{- end -}}
+  {{- if include "harbor.redis.usernameKey" . -}}
+    $(REDIS_USERNAME):$(REDIS_PASSWORD)@
+  {{- else -}}
+    {{- printf "%s:$(REDIS_PASSWORD)@" (.Values.redis.external.username | urlquery | replace "+" "%20") -}}
   {{- end -}}
 {{- end -}}
 

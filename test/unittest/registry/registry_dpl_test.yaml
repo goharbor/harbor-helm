@@ -8,6 +8,8 @@ tests:
           existingSecret: redis-credentials
           existingSecretPasswordKey: password
           existingSecretUsernameKey: username
+          existingSecretEncodedUsernameKey: encoded-user
+          existingSecretEncodedPasswordKey: encoded-password
     template: templates/registry/registry-dpl.yaml
     asserts:
       - contains:

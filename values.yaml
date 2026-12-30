@@ -1230,13 +1230,17 @@ redis:
     password: ""
     # Use an existing Secret for runtime Redis authentication. This is safe for
     # client-side rendering by Argo CD because Helm never reads the Secret.
-    # The credentials must be URL-safe because Harbor components use Redis URLs.
     existingSecret: ""
+    # Raw credentials. The password is required. The default REDIS_USERNAME
+    # key is optional for password-only Secrets. Custom username keys are
+    # required. Set the username key to "" to use username above instead.
     existingSecretPasswordKey: REDIS_PASSWORD
-    # Defaults to the key used by previous chart versions for Redis ACL users.
-    # Set this to "" for a password-only Secret; `username` above is then used
-    # (an empty username means the default Redis user).
     existingSecretUsernameKey: REDIS_USERNAME
+    # For credentials with URL delimiters, provide separate percent-encoded
+    # values in the same Secret. Registry and registryctl use the raw keys.
+    # See docs/Upgrade.md for examples and credential rotation.
+    existingSecretEncodedPasswordKey: ""
+    existingSecretEncodedUsernameKey: ""
   ## Additional deployment annotations
   podAnnotations: {}
   ## Additional deployment labels

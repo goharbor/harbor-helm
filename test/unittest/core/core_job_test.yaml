@@ -41,6 +41,48 @@ tests:
             name: _REDIS_URL_REG
             value: redis+sentinel://$(REDIS_USERNAME):$(REDIS_PASSWORD)@redis.example:6379/harbor-master/2?idle_timeout_seconds=30
 
+  - it: Redis credentials precede dependent URLs when upgrading with both Secrets
+    set:
+      enableMigrateHelmHook: true
+      database.external.existingSecret: pg-auth
+      redis.type: external
+      redis.external.existingSecret: "123"
+      redis.external.addr: redis.example:6379
+      redis.external.existingSecretUsernameKey: null
+      redis.external.existingSecretPasswordKey: null
+    template: templates/core/core-pre-upgrade-job.yaml
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].envFrom
+          content:
+            configMapRef:
+              name: RELEASE-NAME-harbor-redis-migration-defaults
+      - equal:
+          path: spec.template.spec.containers[0].env[0].name
+          value: POSTGRESQL_PASSWORD
+      - equal:
+          path: spec.template.spec.containers[0].env[1]
+          value:
+            name: REDIS_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: "123"
+                key: REDIS_USERNAME
+                optional: true
+      - equal:
+          path: spec.template.spec.containers[0].env[2]
+          value:
+            name: REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: "123"
+                key: REDIS_PASSWORD
+      - equal:
+          path: spec.template.spec.containers[0].env[3]
+          value:
+            name: _REDIS_URL_CORE
+            value: redis://$(REDIS_USERNAME):$(REDIS_PASSWORD)@redis.example:6379/0?idle_timeout_seconds=30
+
   - it: JobDefault
     set:
       enableMigrateHelmHook: true

@@ -127,18 +127,7 @@ spec:
                 key: REGISTRY_PASSWD
           {{- end }}
           {{- if and (eq .Values.redis.type "external") .Values.redis.external.existingSecret }}
-          {{- if .Values.redis.external.existingSecretUsernameKey }}
-          - name: REDIS_USERNAME
-            valueFrom:
-              secretKeyRef:
-                name: {{ .Values.redis.external.existingSecret }}
-                key: {{ .Values.redis.external.existingSecretUsernameKey }}
-          {{- end }}
-          - name: REDIS_PASSWORD
-            valueFrom:
-              secretKeyRef:
-                name: {{ .Values.redis.external.existingSecret }}
-                key: {{ .Values.redis.external.existingSecretPasswordKey }}
+          {{- include "harbor.redis.credentials" (dict "root" .) | nindent 10 }}
           # Jobservice explicitly supports this env var as an override for config.yml.
           - name: JOB_SERVICE_POOL_REDIS_URL
             value: {{ include "harbor.redis.runtimeURLForJobservice" . | quote }}
@@ -158,6 +147,9 @@ spec:
         securityContext: {{ .Values.containerSecurityContext | toYaml | nindent 10 }}
         {{- end }}
         envFrom:
+        {{- if include "harbor.redis.needsUsernameDefault" . }}
+        {{- include "harbor.redis.usernameDefaults" . | nindent 8 }}
+        {{- end }}
         - configMapRef:
             name: "{{ template "harbor.jobservice" . }}-env"
         - secretRef:
