@@ -81,20 +81,23 @@ Job runs, including before Argo CD's PreSync phase if the hook is enabled.
 - If the Secret also contains `REDIS_USERNAME`, Harbor uses that ACL user.
   To require a username, configure a custom key such as `acl-user`.
 - To use `redis.external.username` instead, set `existingSecretUsernameKey: ""`.
-- The password key and any configured custom or encoded keys must exist.
+- The password key and any configured custom keys must exist.
 
-### Check URL encoding before upgrading
+### Check for URL-safe credentials before upgrading
 
-The previous Helm lookup trimmed and escaped credentials. Kubernetes expands
-Secret values verbatim. Check for unintended trailing newlines. For credentials
-using only letters, digits, `-`, `.`, `_` and `~`, the raw keys are sufficient.
-For other characters, store a percent-encoded copy of the affected value in
-the same Secret. Encode each component separately, using `%20` for spaces.
-Keep the raw keys for Registry and registryctl.
+**Check both the password and any ACL username in the Secret before upgrading.**
+Earlier chart versions trimmed and escaped these values during Helm rendering.
+Kubernetes now inserts them into Redis URLs exactly as stored. Characters such
+as `/`, `?`, `#` and `%` can break URL parsing or change the credential that
+Harbor sends to Redis. Check for trailing newlines as well.
 
-For example, if the raw password is `sample/a#b%`, store
-`sample%2Fa%23b%25` in a second key named `REDIS_PASSWORD_URL`. Reference
-the keys in your values file without putting the credentials in Git.
+Use credentials composed of ASCII letters, digits, `-`, `.`, `_` and `~`.
+If your credentials require escaping, rotate them in Redis and update the
+Secret before upgrading. Do not percent-encode the values in the Secret.
+Registry and registryctl use those same values directly.
+
+For either a password-only Secret or an ACL Secret with the default key names,
+specify only the Secret name alongside the Redis address.
 
 ```yaml
 redis:
@@ -102,21 +105,15 @@ redis:
   external:
     addr: redis.example:6379
     existingSecret: redis-auth
-    existingSecretPasswordKey: REDIS_PASSWORD
-    existingSecretEncodedPasswordKey: REDIS_PASSWORD_URL
 ```
-
-For an ACL username that needs encoding, also set
-`existingSecretEncodedUsernameKey` to the encoded username key and keep
-the raw username in `existingSecretUsernameKey`.
 
 ### Rotate credentials
 
-Update the raw and encoded keys together. Running containers do not reload
-Secret-backed environment variables. Roll out Core, Jobservice, Registry,
-Trivy and Exporter where enabled. With Argo CD, you can reference a new
-Secret name in Git to trigger the rollout. Keep the old credentials valid
-until the rollout completes if your Redis setup allows it.
+Running containers do not reload Secret-backed environment variables.
+Roll out Core, Jobservice, Registry, Trivy and Exporter where enabled.
+With Argo CD, you can reference a new Secret name in Git to trigger the
+rollout. Keep the old credentials valid until the rollout completes if your
+Redis setup allows it.
 
 The chart passes credentials for Redis data nodes. Authentication to
 Sentinel itself requires support in the Harbor clients.

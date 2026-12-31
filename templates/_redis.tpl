@@ -3,7 +3,7 @@ leaves this empty username in place, so $(REDIS_USERNAME) always expands.
 A pre-upgrade Job cannot depend on the new release's regular ConfigMap. */}}
 {{- define "harbor.redis.needsUsernameDefault" -}}
   {{- $redis := .Values.redis.external -}}
-  {{- if and (eq .Values.redis.type "external") $redis.existingSecret (eq (include "harbor.redis.usernameKey" .) "REDIS_USERNAME") (not $redis.existingSecretEncodedUsernameKey) -}}
+  {{- if and (eq .Values.redis.type "external") $redis.existingSecret (eq (include "harbor.redis.usernameKey" .) "REDIS_USERNAME") -}}
     true
   {{- end -}}
 {{- end -}}
@@ -13,22 +13,12 @@ A pre-upgrade Job cannot depend on the new release's regular ConfigMap. */}}
     name: {{ include "harbor.redis" . }}-defaults
 {{- end -}}
 
-{{/* URL consumers can use percent-encoded credentials. Registry reads
-the raw keys directly. Only the legacy username key is optional. */}}
+{{/* All consumers share the same Secret keys. Only the legacy username key is optional. */}}
 {{- define "harbor.redis.credentials" -}}
 {{- $redis := .root.Values.redis.external -}}
 {{- $usernameKey := include "harbor.redis.usernameKey" .root -}}
 {{- $passwordKey := $redis.existingSecretPasswordKey | default "REDIS_PASSWORD" -}}
-{{- $prefix := "" -}}
-{{- if .registry -}}
-  {{- $prefix = "REGISTRY_" -}}
-{{- else -}}
-  {{- if and $redis.existingSecretEncodedUsernameKey (not $usernameKey) -}}
-    {{- fail "redis.external.existingSecretEncodedUsernameKey requires existingSecretUsernameKey" -}}
-  {{- end -}}
-  {{- $usernameKey = $redis.existingSecretEncodedUsernameKey | default $usernameKey -}}
-  {{- $passwordKey = $redis.existingSecretEncodedPasswordKey | default $passwordKey -}}
-{{- end -}}
+{{- $prefix := ternary "REGISTRY_" "" (.registry | default false) -}}
 {{- if $usernameKey }}
 - name: {{ $prefix }}REDIS_USERNAME
   valueFrom:

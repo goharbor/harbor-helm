@@ -1231,16 +1231,13 @@ redis:
     # Use an existing Secret for runtime Redis authentication. This is safe for
     # client-side rendering by Argo CD because Helm never reads the Secret.
     existingSecret: ""
-    # Raw credentials. The password is required. The default REDIS_USERNAME
-    # key is optional for password-only Secrets. Custom username keys are
-    # required. Set the username key to "" to use username above instead.
+    # Use URL-safe credentials (ASCII letters, digits, "-", ".", "_" or "~").
+    # Kubernetes inserts them into Redis URLs without escaping. See docs/Upgrade.md.
+    # The password is required. REDIS_USERNAME is optional for password-only
+    # Secrets. Custom username keys are required. Set the username key to ""
+    # to use the configured username above instead.
     existingSecretPasswordKey: REDIS_PASSWORD
     existingSecretUsernameKey: REDIS_USERNAME
-    # For credentials with URL delimiters, provide separate percent-encoded
-    # values in the same Secret. Registry and registryctl use the raw keys.
-    # See docs/Upgrade.md for examples and credential rotation.
-    existingSecretEncodedPasswordKey: ""
-    existingSecretEncodedUsernameKey: ""
   ## Additional deployment annotations
   podAnnotations: {}
   ## Additional deployment labels

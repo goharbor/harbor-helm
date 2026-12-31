@@ -34,13 +34,13 @@ tests:
             name: JOB_SERVICE_POOL_REDIS_URL
             value: redis://$(REDIS_USERNAME):$(REDIS_PASSWORD)@redis.example:6379/1
 
-  - it: URL consumers use the encoded keys before expanding the pool URL
+  - it: Custom Secret keys stay strings and precede the pool URL
     set:
       redis.type: external
       redis.external.addr: redis.example:6379
       redis.external.existingSecret: redis-credentials
-      redis.external.existingSecretEncodedUsernameKey: "123"
-      redis.external.existingSecretEncodedPasswordKey: "true"
+      redis.external.existingSecretUsernameKey: "123"
+      redis.external.existingSecretPasswordKey: "true"
     template: templates/jobservice/jobservice-dpl.yaml
     asserts:
       - equal:
