@@ -1228,8 +1228,16 @@ redis:
     # username field can be an empty string, and it will be authenticated against the default user
     username: ""
     password: ""
-    # If using existingSecret, the key must be REDIS_PASSWORD, if ACL mode enabled, also inlcudes data of username, the keys must be REDIS_USERNAME
+    # Use an existing Secret for runtime Redis authentication. This is safe for
+    # client-side rendering by Argo CD because Helm never reads the Secret.
     existingSecret: ""
+    # Use URL-safe credentials (ASCII letters, digits, "-", ".", "_" or "~").
+    # Kubernetes inserts them into Redis URLs without escaping. See docs/Upgrade.md.
+    # The password is required. REDIS_USERNAME is optional for password-only
+    # Secrets. Custom username keys are required. Set the username key to ""
+    # to use the configured username above instead.
+    existingSecretPasswordKey: REDIS_PASSWORD
+    existingSecretUsernameKey: REDIS_USERNAME
   ## Additional deployment annotations
   podAnnotations: {}
   ## Additional deployment labels

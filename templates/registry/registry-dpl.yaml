@@ -135,6 +135,9 @@ spec:
         - name: INTERNAL_TLS_TRUST_CA_PATH
           value: /etc/harbor/ssl/registry/ca.crt
         {{- end }}
+        {{- if and (eq .Values.redis.type "external") .Values.redis.external.existingSecret }}
+        {{- include "harbor.redis.credentials" (dict "root" . "registry" true) | nindent 8 }}
+        {{- end }}
         {{- if .Values.persistence.imageChartStorage.azure.existingSecret }}
         - name: REGISTRY_STORAGE_AZURE_ACCOUNTKEY
           valueFrom:
@@ -289,6 +292,9 @@ spec:
           value: /etc/harbor/ssl/registry/tls.crt
         - name: INTERNAL_TLS_TRUST_CA_PATH
           value: /etc/harbor/ssl/registry/ca.crt
+        {{- end }}
+        {{- if and (eq .Values.redis.type "external") .Values.redis.external.existingSecret }}
+        {{- include "harbor.redis.credentials" (dict "root" . "registry" true) | nindent 8 }}
         {{- end }}
         {{- if .Values.persistence.imageChartStorage.azure.existingSecret }}
         - name: REGISTRY_STORAGE_AZURE_ACCOUNTKEY

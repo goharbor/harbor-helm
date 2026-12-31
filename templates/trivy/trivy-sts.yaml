@@ -68,6 +68,10 @@ spec:
           {{- if not (empty .Values.containerSecurityContext) }}
           securityContext: {{ .Values.containerSecurityContext | toYaml | nindent 12 }}
           {{- end }}
+          {{- if include "harbor.redis.needsUsernameDefault" . }}
+          envFrom:
+          {{- include "harbor.redis.usernameDefaults" . | nindent 10 }}
+          {{- end }}
           env:
           {{- if has "trivy" .Values.proxy.components }}
             - name: HTTP_PROXY
@@ -122,6 +126,15 @@ spec:
             - name: SCANNER_API_SERVER_TLS_CERTIFICATE
               value: /etc/harbor/ssl/trivy/tls.crt
             {{- end }}
+            {{- if and (eq .Values.redis.type "external") .Values.redis.external.existingSecret }}
+            {{- include "harbor.redis.credentials" (dict "root" .) | nindent 12 }}
+            - name: "SCANNER_REDIS_URL"
+              value: {{ include "harbor.redis.runtimeURLForTrivy" . | quote }}
+            - name: "SCANNER_STORE_REDIS_URL"
+              value: {{ include "harbor.redis.runtimeURLForTrivy" . | quote }}
+            - name: "SCANNER_JOB_QUEUE_REDIS_URL"
+              value: {{ include "harbor.redis.runtimeURLForTrivy" . | quote }}
+            {{- else }}
             - name: "SCANNER_REDIS_URL"
               valueFrom:
                 secretKeyRef:
@@ -137,6 +150,7 @@ spec:
                 secretKeyRef:
                   name: {{ template "harbor.trivy" . }}
                   key: redisURL
+            {{- end }}
 {{- with .Values.trivy.extraEnvVars }}
 {{- toYaml . | nindent 12 }}
 {{- end }}

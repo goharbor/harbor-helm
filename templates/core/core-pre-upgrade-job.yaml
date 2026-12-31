@@ -37,17 +37,26 @@ spec:
         imagePullPolicy: {{ .Values.imagePullPolicy }}
         command: ["/harbor/harbor_core", "-mode=migrate"]
         envFrom:
+        {{- if include "harbor.redis.needsUsernameDefault" . }}
+        - configMapRef:
+            name: {{ include "harbor.redis" . }}-migration-defaults
+        {{- end }}
         - configMapRef:
             name: "{{ template "harbor.core" . }}"
         - secretRef:
             name: "{{ template "harbor.core" . }}"
-        {{- if .Values.database.external.existingSecret }}
+        {{- if or .Values.database.external.existingSecret (and (eq .Values.redis.type "external") .Values.redis.external.existingSecret) }}
         env:
+          {{- if .Values.database.external.existingSecret }}
           - name: POSTGRESQL_PASSWORD
             valueFrom:
               secretKeyRef:
                 name: {{ .Values.database.external.existingSecret }}
                 key: password
+          {{- end }}
+          {{- if and (eq .Values.redis.type "external") .Values.redis.external.existingSecret }}
+          {{- include "harbor.redis.coreEnv" . | nindent 10 }}
+          {{- end }}
         {{- end }}
         {{- if not (empty .Values.containerSecurityContext) }}
         securityContext: {{ .Values.containerSecurityContext | toYaml | nindent 10 }}

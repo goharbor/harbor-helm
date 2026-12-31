@@ -99,6 +99,9 @@ spec:
           failureThreshold: {{ .Values.core.readinessProbe.failureThreshold }}
           successThreshold: {{ .Values.core.readinessProbe.successThreshold }}
         envFrom:
+        {{- if include "harbor.redis.needsUsernameDefault" . }}
+        {{- include "harbor.redis.usernameDefaults" . | nindent 8 }}
+        {{- end }}
         - configMapRef:
             name: "{{ template "harbor.core" . }}"
         - secretRef:
@@ -141,6 +144,9 @@ spec:
               secretKeyRef:
                 name: {{ .Values.database.external.existingSecret }}
                 key: password
+          {{- end }}
+          {{- if and (eq .Values.redis.type "external") .Values.redis.external.existingSecret }}
+          {{- include "harbor.redis.coreEnv" . | nindent 10 }}
           {{- end }}
           {{- if .Values.registry.credentials.existingSecret }}
           - name: REGISTRY_CREDENTIAL_PASSWORD

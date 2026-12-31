@@ -1,0 +1,27 @@
+{{- if include "harbor.redis.needsUsernameDefault" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "harbor.redis" . }}-defaults
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+{{ include "harbor.labels" . | indent 4 }}
+data:
+  REDIS_USERNAME: ""
+{{- if .Values.enableMigrateHelmHook }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "harbor.redis" . }}-migration-defaults
+  namespace: {{ .Release.Namespace | quote }}
+  labels:
+{{ include "harbor.labels" . | indent 4 }}
+  annotations:
+    "helm.sh/hook": pre-upgrade
+    "helm.sh/hook-weight": "-6"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+data:
+  REDIS_USERNAME: ""
+{{- end }}
+{{- end }}

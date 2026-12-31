@@ -81,6 +81,9 @@ spec:
           successThreshold: {{ .Values.exporter.readinessProbe.successThreshold }}
         args: ["-log-level", "{{ .Values.logLevel }}"]
         envFrom:
+        {{- if include "harbor.redis.needsUsernameDefault" . }}
+        {{- include "harbor.redis.usernameDefaults" . | nindent 8 }}
+        {{- end }}
         - configMapRef:
             name: "{{ template "harbor.exporter" . }}-env"
         - secretRef:
@@ -99,6 +102,11 @@ spec:
             secretKeyRef:
               name: {{ .Values.existingSecretAdminPassword }}
               key: {{ .Values.existingSecretAdminPasswordKey }}
+        {{- end }}
+        {{- if and (eq .Values.redis.type "external") .Values.redis.external.existingSecret }}
+        {{- include "harbor.redis.credentials" (dict "root" .) | nindent 8 }}
+        - name: HARBOR_REDIS_URL
+          value: {{ include "harbor.redis.runtimeURLForJobservice" . | quote }}
         {{- end }}
         {{- with .Values.exporter.extraEnvVars }}
         {{- toYaml . | nindent 8 }}
